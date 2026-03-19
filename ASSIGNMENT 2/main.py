@@ -39,7 +39,7 @@ feedback_list = []
 orders = []
 order_counter = 1
 
-# ✅ Basic route
+#Basic route
 @app.get("/products")
 def get_products():
     return {
@@ -47,7 +47,7 @@ def get_products():
         "total": len(products)
     }
 
-# ✅ Filter endpoint (ADD THIS)
+#Filter endpoint (ADD THIS)
 @app.get("/products/filter")
 def filter_products(
     category: str = None,
@@ -82,7 +82,7 @@ def filter_products(
         "total": len(filtered)
     }
 
-# ✅ Static routes first (good practice)
+#Static routes first (good practice)
 @app.get("/products/instock")
 def get_instock_products():
     in_stock_products = [
@@ -119,7 +119,7 @@ def get_product_price(product_id: int):
 
     return {"error": "Product not found"}
 
-# ✅ Dynamic routes after static ones
+#Dynamic routes after static ones
 @app.get("/products/category/{category_name}")
 def get_products_by_category(category_name: str):
     filtered_products = [
@@ -150,7 +150,7 @@ def search_products(keyword: str):
         "total": len(matched_products)
     }
 
-# ✅ Store summary
+#Store summary
 @app.get("/store/summary")
 def get_store_summary():
     total_products = len(products)
@@ -189,11 +189,11 @@ def get_products_summary():
     in_stock_count = len([p for p in products if p["in_stock"]])
     out_of_stock_count = total_products - in_stock_count
 
-    # 💰 cheapest & most expensive
+    #cheapest & most expensive
     cheapest_product = min(products, key=lambda p: p["price"])
     most_expensive_product = max(products, key=lambda p: p["price"])
 
-    # 📋 unique categories
+    #unique categories
     categories = sorted(set(p["category"] for p in products))
 
     return {
@@ -218,10 +218,10 @@ def place_bulk_order(order: BulkOrder):
     grand_total = 0
 
     for item in order.items:
-        # 🔍 find product
+        #find product
         product = next((p for p in products if p["id"] == item.product_id), None)
 
-        # ❌ product not found
+        #product not found
         if not product:
             failed.append({
                 "product_id": item.product_id,
@@ -229,7 +229,7 @@ def place_bulk_order(order: BulkOrder):
             })
             continue
 
-        # ❌ out of stock
+        #out of stock
         if not product["in_stock"]:
             failed.append({
                 "product_id": item.product_id,
@@ -237,7 +237,7 @@ def place_bulk_order(order: BulkOrder):
             })
             continue
 
-        # ✅ valid item → calculate subtotal
+        #valid item → calculate subtotal
         subtotal = product["price"] * item.quantity
         grand_total += subtotal
 
@@ -254,7 +254,7 @@ def place_bulk_order(order: BulkOrder):
         "grand_total": grand_total
     }
 
-# ✅ Create single order (status = pending)
+#Create single order (status = pending)
 @app.post("/orders")
 def create_order(order: Order):
     global order_counter
@@ -281,7 +281,7 @@ def create_order(order: Order):
     return new_order
 
 
-# ✅ Get order by ID
+#Get order by ID
 @app.get("/orders/{order_id}")
 def get_order(order_id: int):
     order = next((o for o in orders if o["id"] == order_id), None)
@@ -292,7 +292,7 @@ def get_order(order_id: int):
     return order
 
 
-# ✅ Confirm order
+#Confirm order
 @app.patch("/orders/{order_id}/confirm")
 def confirm_order(order_id: int):
     order = next((o for o in orders if o["id"] == order_id), None)
